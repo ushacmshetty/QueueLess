@@ -1,0 +1,88 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Appointment | QueueLess</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="logo">Queue<span>Less.</span></div>
+    <a href="/dashboard" class="login-btn">Dashboard</a>
+</nav>
+
+<section class="auth-section">
+
+    <div class="auth-card booking-card">
+
+        <span class="tag">BOOK YOUR SLOT</span>
+
+        <h1>Book Appointment</h1>
+
+        <p class="auth-description">
+            Select your preferred date and time to get your queue token.
+        </p>
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="message">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <label>Appointment Date</label>
+            <input type="date"
+       name="appointment_date"
+       id="appointment-date"
+       min="{{ today }}"
+       required>
+
+            
+<!-- SMART APPOINTMENT SUGGESTIONS -->
+<div class="booking-suggestions">
+
+    <h3>💡 Smart Time Suggestions</h3>
+
+    <p>
+        Explore historically less busy appointment hours.
+    </p>
+
+    <div id="suggested-times">
+        <p>Loading suggested times...</p>
+    </div>
+
+</div>
+
+<label>Appointment Time</label>
+<input type="time"
+       name="appointment_time"
+       id="appointment-time"
+       required>
+
+
+            <button type="submit" class="primary-btn full-btn">
+                Confirm Appointment →
+            </button>
+
+        </form>
+
+        <p class="auth-footer">
+            <a href="/dashboard">← Back to Dashboard</a>
+        </p>
+
+    </div>
+
+</section>
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+</body>
+</html>

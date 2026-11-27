@@ -1,0 +1,1319 @@
+
+/* =========================================
+   QUEUELESS - COMPLETE MAIN STYLESHEET
+   Modern Professional Design
+========================================= */
+
+/* 1. GLOBAL STYLES */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #f5f7fb;
+    color: #1e293b;
+    line-height: 1.6;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+button,
+input {
+    font-family: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+.container {
+    width: 90%;
+    max-width: 1200px;
+    margin: auto;
+}
+
+
+/* 2. NAVBAR */
+
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 7%;
+    background: #ffffff;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.logo {
+    font-size: 27px;
+    font-weight: 800;
+    color: #1e293b;
+    letter-spacing: -1px;
+}
+
+.logo span {
+    color: #2563eb;
+}
+
+.nav-buttons {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.nav-buttons span {
+    color: #475569;
+    font-size: 14px;
+}
+
+
+/* 3. BUTTONS */
+
+.primary-btn {
+    display: inline-block;
+    background: #2563eb;
+    color: white;
+    padding: 13px 22px;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    transition: 0.3s ease;
+    text-align: center;
+}
+
+.primary-btn:hover {
+    background: #1d4ed8;
+    transform: translateY(-2px);
+}
+
+.secondary-btn {
+    display: inline-block;
+    background: #eff6ff;
+    color: #2563eb;
+    padding: 13px 22px;
+    border: 1px solid #bfdbfe;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    transition: 0.3s ease;
+}
+
+.secondary-btn:hover {
+    background: #dbeafe;
+}
+
+.login-btn {
+    display: inline-block;
+    padding: 10px 20px;
+    background: #eff6ff;
+    color: #2563eb;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.login-btn:hover {
+    background: #dbeafe;
+}
+
+.full-btn {
+    width: 100%;
+    border: none;
+    cursor: pointer;
+    margin-top: 25px;
+}
+
+.dashboard-btn {
+    display: inline-block;
+    margin-top: 20px;
+}
+
+
+/* 4. COMMON LABELS */
+
+.tag {
+    display: inline-block;
+    padding: 7px 14px;
+    background: #dbeafe;
+    color: #1d4ed8;
+    border-radius: 25px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+
+/* 5. HOMEPAGE */
+
+.hero {
+    min-height: 75vh;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 40px;
+    padding: 70px 10%;
+}
+
+.hero-content {
+    max-width: 650px;
+}
+
+.hero h1 {
+    font-size: 54px;
+    line-height: 1.2;
+    margin: 22px 0;
+    color: #172554;
+}
+
+.hero h1 span {
+    color: #2563eb;
+}
+
+.hero p {
+    color: #64748b;
+    font-size: 17px;
+    margin-bottom: 30px;
+}
+
+.hero-buttons {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.hero-image {
+    max-width: 450px;
+    width: 100%;
+}
+
+.hero-image img {
+    width: 100%;
+    border-radius: 20px;
+}
+
+.features-section {
+    padding: 70px 10%;
+    text-align: center;
+}
+
+.section-title {
+    font-size: 34px;
+    margin-bottom: 15px;
+}
+
+.section-description {
+    color: #64748b;
+    margin-bottom: 40px;
+}
+
+.feature-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 25px;
+}
+
+
+/* 6. FEATURE CARDS */
+
+.feature-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    padding: 30px;
+    border-radius: 14px;
+    transition: 0.3s ease;
+}
+
+.feature-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.07);
+}
+
+.feature-icon {
+    font-size: 35px;
+    margin-bottom: 18px;
+}
+
+.feature-card h3 {
+    font-size: 20px;
+    margin-bottom: 12px;
+}
+
+.feature-card p {
+    color: #64748b;
+    font-size: 14px;
+}
+
+
+/* 7. LOGIN AND REGISTER */
+
+.auth-section {
+    min-height: 85vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 40px 20px;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 450px;
+    padding: 40px;
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 18px;
+    box-shadow: 0 15px 45px rgba(15, 23, 42, 0.06);
+}
+
+.auth-card h1 {
+    font-size: 32px;
+    margin: 22px 0 10px;
+}
+
+.auth-description {
+    color: #64748b;
+    font-size: 14px;
+    margin-bottom: 28px;
+    line-height: 1.6;
+}
+
+.auth-card form {
+    display: flex;
+    flex-direction: column;
+}
+
+.auth-card label {
+    margin-bottom: 8px;
+    margin-top: 15px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.auth-card input {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    outline: none;
+    font-size: 14px;
+}
+
+.auth-card input:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.auth-card input[type="date"],
+.auth-card input[type="time"] {
+    cursor: pointer;
+}
+
+.auth-footer {
+    text-align: center;
+    font-size: 14px;
+    color: #64748b;
+    margin-top: 25px;
+}
+
+.auth-footer a {
+    color: #2563eb;
+    font-weight: 600;
+}
+
+.message {
+    padding: 12px;
+    margin: 15px 0;
+    background: #eff6ff;
+    color: #1d4ed8;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+
+/* 8. CUSTOMER DASHBOARD */
+
+.dashboard-section {
+    padding: 70px 10%;
+}
+
+.dashboard-welcome h1 {
+    font-size: 38px;
+    margin: 20px 0 10px;
+}
+
+.dashboard-welcome p {
+    color: #64748b;
+}
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 25px;
+    margin-top: 45px;
+}
+
+
+/* 9. APPOINTMENT BOOKING */
+
+.booking-card {
+    max-width: 500px;
+}
+
+
+/* 10. APPOINTMENT LIST */
+
+.appointment-list {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+    margin-top: 30px;
+}
+
+.appointment-card {
+    background: white;
+    padding: 25px;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    box-shadow: 0 8px 25px rgba(15, 23, 42, 0.04);
+    transition: 0.3s ease;
+}
+
+.appointment-card:hover {
+    transform: translateY(-3px);
+}
+
+.appointment-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.appointment-heading small {
+    color: #94a3b8;
+    font-size: 11px;
+}
+
+.appointment-heading h2 {
+    color: #2563eb;
+    margin-top: 8px;
+    font-size: 28px;
+}
+
+.appointment-details {
+    border-top: 1px solid #e2e8f0;
+    margin-top: 20px;
+    padding-top: 18px;
+}
+
+.appointment-details p {
+    color: #64748b;
+    font-size: 14px;
+    margin-bottom: 12px;
+}
+
+.appointment-details strong {
+    color: #334155;
+}
+
+.queue-position {
+    color: #2563eb;
+    font-size: 14px;
+    font-weight: 600;
+    margin-top: 15px;
+}
+
+.empty-state {
+    margin-top: 30px;
+}
+
+.empty-state p {
+    color: #64748b;
+    margin-top: 10px;
+}
+
+
+/* 11. STATUS BADGES */
+
+.status-badge {
+    display: inline-block;
+    padding: 7px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.status-badge.waiting {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.status-badge.serving {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.status-badge.completed {
+    background: #dcfce7;
+    color: #166534;
+}
+
+
+/* 12. ADMIN DASHBOARD */
+
+.admin-section {
+    padding: 60px 7%;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    margin: 35px 0;
+}
+
+.stat-card {
+    background: white;
+    border: 1px solid #e2e8f0;
+    padding: 25px;
+    border-radius: 12px;
+    transition: 0.3s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.05);
+}
+
+.stat-card small {
+    color: #64748b;
+    font-size: 13px;
+}
+
+.stat-card h2 {
+    font-size: 32px;
+    margin-top: 12px;
+    color: #2563eb;
+}
+
+
+/* 13. QUEUE CONTROL */
+
+.queue-control {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    background: white;
+    padding: 25px;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    margin-bottom: 35px;
+}
+
+.queue-control p {
+    color: #64748b;
+    font-size: 13px;
+    margin-top: 8px;
+}
+
+
+/* 14. ADMIN APPOINTMENT TABLE */
+
+.admin-table-section {
+    background: white;
+    padding: 25px;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+}
+
+.admin-table-section h2 {
+    margin-bottom: 25px;
+}
+
+.table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    min-width: 750px;
+}
+
+th {
+    background: #f8fafc;
+    color: #64748b;
+    font-size: 12px;
+    padding: 15px;
+}
+
+td {
+    padding: 16px 15px;
+    border-bottom: 1px solid #edf1f6;
+    font-size: 13px;
+    color: #334155;
+}
+
+tr:hover td {
+    background: #fafcff;
+}
+
+.complete-btn {
+    background: #16a34a;
+    color: white;
+    border: none;
+    padding: 9px 12px;
+    border-radius: 6px;
+    font-weight: 600;
+    transition: 0.3s;
+}
+
+.complete-btn:hover {
+    background: #15803d;
+}
+
+.action-muted {
+    color: #94a3b8;
+}
+
+.empty-table {
+    text-align: center;
+    padding: 30px;
+    color: #64748b;
+}
+
+
+/* 15. FOOTER */
+
+footer {
+    background: #172554;
+    color: white;
+    text-align: center;
+    padding: 25px;
+    margin-top: 50px;
+}
+
+footer p {
+    font-size: 13px;
+    color: #cbd5e1;
+}
+
+
+/* 16. RESPONSIVE DESIGN - TABLETS */
+
+@media (max-width: 900px) {
+
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .feature-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .hero h1 {
+        font-size: 42px;
+    }
+
+    .queue-control {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+}
+
+
+/* 17. RESPONSIVE DESIGN - MOBILE */
+
+@media (max-width: 768px) {
+
+    .navbar {
+        padding: 18px 5%;
+    }
+
+    .logo {
+        font-size: 23px;
+    }
+
+    .hero {
+        flex-direction: column;
+        text-align: center;
+        padding: 55px 6%;
+    }
+
+    .hero h1 {
+        font-size: 36px;
+    }
+
+    .hero-buttons {
+        justify-content: center;
+    }
+
+    .features-section {
+        padding: 50px 6%;
+    }
+
+    .feature-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .dashboard-section {
+        padding: 50px 6%;
+    }
+
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .dashboard-welcome h1 {
+        font-size: 30px;
+    }
+
+    .appointment-list {
+        grid-template-columns: 1fr;
+    }
+
+    .auth-card {
+        padding: 25px;
+    }
+
+    .admin-section {
+        padding: 35px 5%;
+    }
+
+    .admin-table-section {
+        padding: 18px;
+    }
+
+}
+
+
+/* 18. SMALL MOBILE DEVICES */
+
+@media (max-width: 500px) {
+
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .nav-buttons {
+        gap: 8px;
+    }
+
+    .nav-buttons span {
+        font-size: 12px;
+    }
+
+    .hero h1 {
+        font-size: 30px;
+    }
+
+    .auth-card h1 {
+        font-size: 27px;
+    }
+
+    .appointment-heading h2 {
+        font-size: 24px;
+    }
+
+    .queue-control {
+        padding: 20px;
+    }
+
+    .primary-btn,
+    .secondary-btn {
+        font-size: 13px;
+    }
+
+}
+
+/* NEW APPOINTMENT NOTIFICATIONS */
+
+.notification-section {
+    background: #ffffff;
+    padding: 22px;
+    margin: 25px 0;
+    border: 1px solid #dbe4f0;
+    border-radius: 14px;
+}
+
+.notification-section h3 {
+    margin-bottom: 18px;
+    color: #1e3a5f;
+}
+
+.notification-count {
+    display: inline-block;
+    background: #2563eb;
+    color: white;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 13px;
+}
+
+.notification-item {
+    background: #f0f7ff;
+    border-left: 4px solid #2563eb;
+    padding: 14px;
+    margin-bottom: 12px;
+    border-radius: 8px;
+}
+
+.notification-item strong {
+    color: #1e3a5f;
+}
+
+.no-notifications {
+    color: #64748b;
+}
+
+
+/* Estimated Waiting Time */
+
+.estimated-wait {
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-left: 4px solid #2563eb;
+    border-radius: 10px;
+    padding: 15px;
+    margin-top: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.estimated-wait span {
+    color: #1e40af;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.estimated-wait strong {
+    color: #1d4ed8;
+    font-size: 22px;
+}
+
+.estimated-wait small {
+    color: #64748b;
+    font-size: 12px;
+}
+
+/* Appointment Cancellation Button */
+
+.cancel-btn {
+    background: #fee2e2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+    padding: 11px 18px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 15px;
+    transition: 0.2s ease;
+}
+
+.cancel-btn:hover {
+    background: #dc2626;
+    color: white;
+}
+
+/* Customer Queue Notification */
+
+.queue-notification {
+    background: #e8f5e9;
+    border: 1px solid #81c784;
+    border-left: 5px solid #2e7d32;
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin: 20px 0;
+    color: #1b5e20;
+    animation: notificationPop 0.4s ease;
+}
+
+.queue-notification h3 {
+    margin: 0 0 8px;
+    color: #1b5e20;
+}
+
+.queue-notification p {
+    margin: 0;
+    color: #2e7d32;
+}
+
+@keyframes notificationPop {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+
+/* Reschedule Appointment Form */
+.reschedule-form {
+    display: grid;
+    gap: 10px;
+    margin-top: 15px;
+    padding: 18px;
+    background: #f8fafc;
+    border: 1px solid #dbe4f0;
+    border-radius: 10px;
+}
+
+.reschedule-form label {
+    font-weight: 600;
+    color: #334155;
+}
+
+.reschedule-form input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    font: inherit;
+    box-sizing: border-box;
+}
+
+.reschedule-form input:focus {
+    outline: none;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.reschedule-form button {
+    margin-top: 8px;
+}
+
+/* Fix appointment card height alignment */
+.appointment-list {
+    align-items: start;
+    grid-auto-rows: min-content;
+}
+
+.appointment-card {
+    align-self: start;
+    height: fit-content;
+}
+
+
+/* =========================================
+   ADMIN APPOINTMENT SEARCH AND FILTERS
+========================================= */
+
+.appointment-filters {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr auto;
+    gap: 15px;
+    align-items: end;
+    margin: 22px 0 12px;
+    padding: 20px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+}
+
+.filter-search,
+.filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.appointment-filters label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #334155;
+}
+
+.appointment-filters input,
+.appointment-filters select {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 11px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: white;
+    color: #334155;
+    font: inherit;
+    outline: none;
+}
+
+.appointment-filters input:focus,
+.appointment-filters select:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.appointment-filters button {
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.filter-result-count {
+    margin: 12px 0 18px;
+    color: #64748b;
+    font-size: 13px;
+}
+
+/* Responsive layout */
+@media (max-width: 850px) {
+    .appointment-filters {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .filter-search {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 520px) {
+    .appointment-filters {
+        grid-template-columns: 1fr;
+    }
+
+    .filter-search {
+        grid-column: auto;
+    }
+
+    .appointment-filters button {
+        width: 100%;
+    }
+}
+
+
+/* =========================================
+   APPOINTMENT DETAILS POPUP
+========================================= */
+
+.details-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(15, 23, 42, 0.65);
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.details-modal-content {
+    position: relative;
+    width: 100%;
+    max-width: 480px;
+    padding: 30px;
+    background: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+    animation: detailsPopup 0.25s ease;
+}
+
+.details-modal-content h2 {
+    color: #1e3a5f;
+    margin-bottom: 8px;
+}
+
+.details-modal-content > p {
+    color: #64748b;
+    font-size: 14px;
+    margin-bottom: 25px;
+}
+
+.close-modal-btn {
+    position: absolute;
+    top: 12px;
+    right: 16px;
+    border: none;
+    background: transparent;
+    font-size: 28px;
+    color: #64748b;
+    cursor: pointer;
+}
+
+.close-modal-btn:hover {
+    color: #dc2626;
+}
+
+.details-list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.details-list > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.details-list span {
+    color: #64748b;
+    font-size: 14px;
+}
+
+.details-list strong {
+    color: #1e293b;
+    font-size: 14px;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.view-details-btn {
+    padding: 9px 13px;
+    margin-bottom: 6px;
+    border: none;
+    border-radius: 7px;
+    background: #2563eb;
+    color: white;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.view-details-btn:hover {
+    background: #1d4ed8;
+}
+
+@keyframes detailsPopup {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (max-width: 520px) {
+    .details-modal-content {
+        padding: 24px 18px;
+    }
+
+    .details-list > div {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .details-list strong {
+        text-align: left;
+    }
+}
+
+
+/* ========================================
+   QUEUELESS ANALYTICS DASHBOARD
+======================================== */
+
+.analytics-section {
+    margin: 35px 0;
+}
+
+.analytics-heading {
+    margin-bottom: 20px;
+}
+
+.analytics-heading h2 {
+    color: #1e3a5f;
+    font-size: 25px;
+    margin-bottom: 8px;
+}
+
+.analytics-heading p {
+    color: #64748b;
+    font-size: 14px;
+}
+
+.analytics-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.analytics-card {
+    background: #ffffff;
+    border: 1px solid #dbe4f0;
+    border-radius: 14px;
+    padding: 25px;
+    min-width: 0;
+    box-shadow: 0 4px 15px rgba(30, 58, 95, 0.05);
+}
+
+.analytics-card h3 {
+    color: #1e3a5f;
+    font-size: 17px;
+    margin: 0 0 22px;
+}
+
+.analytics-card canvas {
+    width: 100% !important;
+    max-height: 320px;
+}
+
+/* Mobile responsive */
+@media (max-width: 768px) {
+
+    .analytics-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .analytics-card {
+        padding: 18px;
+    }
+
+}
+
+
+/* ========================================
+   SMART QUEUE INSIGHTS
+======================================== */
+
+.smart-insights {
+    margin: 25px 0 35px;
+    padding: 25px;
+    background: #ffffff;
+    border: 1px solid #dbe4f0;
+    border-radius: 14px;
+    box-shadow: 0 4px 15px rgba(30, 58, 95, 0.05);
+}
+
+.smart-insights h2 {
+    color: #1e3a5f;
+    font-size: 23px;
+    margin-bottom: 8px;
+}
+
+.smart-insights > p {
+    color: #64748b;
+    font-size: 14px;
+    margin-bottom: 22px;
+}
+
+.insights-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 22px;
+}
+
+.insight-card {
+    padding: 22px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    transition: transform 0.2s ease,
+                box-shadow 0.2s ease;
+}
+
+.insight-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 15px rgba(30, 58, 95, 0.08);
+}
+
+.insight-card span {
+    display: block;
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 12px;
+}
+
+.insight-card h3 {
+    color: #1e3a5f;
+    font-size: 21px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    margin: 0;
+}
+
+.insight-recommendation {
+    padding: 18px 20px;
+    background: #eff6ff;
+    border-left: 4px solid #2563eb;
+    border-radius: 9px;
+    color: #1e40af;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+/* Responsive layout */
+@media (max-width: 768px) {
+
+    .insights-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .smart-insights {
+        padding: 18px;
+    }
+
+    .insight-card {
+        padding: 18px;
+    }
+
+}
+
+/* SMART APPOINTMENT SUGGESTIONS */
+.booking-suggestions {
+    margin: 22px 0;
+    padding: 18px;
+    background: #f5f8ff;
+    border: 1px solid #dce6f5;
+    border-radius: 12px;
+}
+
+.booking-suggestions h3 {
+    margin-bottom: 8px;
+    color: #1e3a5f;
+    font-size: 17px;
+}
+
+.booking-suggestions p {
+    color: #64748b;
+    font-size: 13px;
+    margin-bottom: 14px;
+}
+
+#suggested-times {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.suggestion-btn {
+    padding: 9px 18px;
+    border: 1px solid #2563eb;
+    border-radius: 8px;
+    background: white;
+    color: #2563eb;
+    cursor: pointer;
+    font-weight: 600;
+    transition: 0.2s;
+}
+
+.suggestion-btn:hover,
+.suggestion-btn.active {
+    background: #2563eb;
+    color: white;
+}
+
+
+
+

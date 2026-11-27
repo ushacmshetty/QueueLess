@@ -1,0 +1,333 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Admin Dashboard | QueueLess</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+          <meta name="csrf-token" content="{{ csrf_token() }}">
+</head>
+
+<body>
+
+<nav class="navbar">
+    <div class="logo">Queue<span>Less.</span></div>
+
+    <div class="nav-buttons">
+        <span>Admin: {{ admin_name }}</span>
+        <a href="/logout" class="login-btn">Logout</a>
+    </div>
+</nav>
+
+<section class="admin-section">
+
+    <div class="dashboard-welcome">
+        <span class="tag">ADMIN PANEL</span>
+        <h1>Admin Dashboard</h1>
+        <p>Monitor appointments and manage the customer queue.</p>
+        <small id="last-updated">Live updates enabled</small>
+    </div>
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+                <div class="message">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+
+<!-- NEW APPOINTMENT NOTIFICATIONS -->
+<div class="notification-section">
+    <h3>
+        <span>🔔</span> New Appointment Notifications
+        <span id="notification-count" class="notification-count">0</span>
+    </h3>
+
+    <div id="notification-list">
+        <p class="no-notifications">
+            No new appointments yet.
+        </p>
+    </div>
+</div>
+
+
+    <div class="stats-grid">
+
+        <div class="stat-card">
+            <small>Total Appointments</small>
+            <h2 id="admin-total">{{ total }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <small>Waiting</small>
+            <h2 id="admin-waiting">{{ waiting }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <small>Currently Serving</small>
+            <h2 id="admin-serving">{{ serving }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <small>Completed</small>
+            <h2 id="admin-completed">{{ completed }}</h2>
+        </div>
+
+    </div>
+
+
+<!-- QUEUELESS ANALYTICS DASHBOARD -->
+<div class="analytics-section">
+
+    <div class="analytics-heading">
+        <h2>Queue Analytics</h2>
+        <p>Monitor appointment status and daily booking activity.</p>
+    </div>
+
+    <div class="analytics-grid">
+
+        <div class="analytics-card">
+            <h3>Appointment Status</h3>
+            <canvas id="statusChart"></canvas>
+        </div>
+
+        <div class="analytics-card">
+            <h3>Daily Bookings (Last 7 Days)</h3>
+            <canvas id="dailyBookingsChart"></canvas>
+        </div>
+
+        <div class="analytics-card">
+    <h3>Busy Hours Analysis</h3>
+    <canvas id="busyHoursChart"></canvas>
+   </div>
+
+    </div>
+
+
+
+<!-- SMART INSIGHTS -->
+<div class="smart-insights">
+
+    <h2>💡 Smart Queue Insights</h2>
+    <p>Booking pattern analysis based on your appointment data.</p>
+
+    <div class="insights-grid">
+
+        <div class="insight-card">
+            <span>Total Bookings Analysed</span>
+            <h3 id="insight-total">0</h3>
+        </div>
+
+        <div class="insight-card">
+            <span>🔥 Busiest Hours</span>
+            <h3 id="insight-busy">Loading...</h3>
+        </div>
+
+        <div class="insight-card">
+            <span>🌿 Less Busy Hours</span>
+            <h3 id="insight-quiet">Loading...</h3>
+        </div>
+
+    </div>
+
+    <div class="insight-recommendation" id="insight-recommendation">
+        Loading booking recommendations...
+    </div>
+
+</div>
+
+
+</div>
+
+
+    <div class="queue-control">
+
+        <div>
+            <h2>Queue Control</h2>
+            <p>Call the next waiting customer for today's queue.</p>
+        </div>
+
+        <form action="/admin/next" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="primary-btn">
+                📢 Call Next Customer
+            </button>
+        </form>
+
+    </div>
+
+   
+<div class="admin-table-section">
+
+    <h2>All Appointments</h2>
+
+    <!-- Appointment Search and Filters -->
+    <div class="appointment-filters">
+
+        <div class="filter-search">
+            <label for="appointment-search">Search Appointments</label>
+            <input type="text" id="appointment-search"
+                   placeholder="Search name, email or token...">
+        </div>
+
+        <div class="filter-group">
+            <label for="appointment-date-filter">Filter by Date</label>
+            <input type="date" id="appointment-date-filter">
+        </div>
+
+        <div class="filter-group">
+            <label for="appointment-status-filter">Filter by Status</label>
+            <select id="appointment-status-filter">
+                <option value="">All Statuses</option>
+                <option value="Waiting">Waiting</option>
+                <option value="Serving">Serving</option>
+                <option value="Completed">Completed</option>
+                <option value="Cancelled">Cancelled</option>
+            </select>
+        </div>
+
+        <button type="button" id="clear-appointment-filters"
+                class="cancel-btn">
+            Clear Filters
+        </button>
+
+    </div>
+
+    <p id="filter-result-count" class="filter-result-count"></p>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Token</th>
+                    <th>Customer</th>
+                    <th>Email</th>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody id="admin-appointments-body">
+
+                {% for appointment in appointments %}
+                <tr>
+                    <td>
+                        <strong>A-{{ "%03d"|format(appointment["token_number"]) }}</strong>
+                    </td>
+
+                    <td>{{ appointment["name"] }}</td>
+                    <td>{{ appointment["email"] }}</td>
+                    <td>{{ appointment["appointment_date"] }}</td>
+                    <td>{{ appointment["appointment_time"] }}</td>
+
+                    <td>
+                        <span class="status-badge {{ appointment['status']|lower }}">
+                            {{ appointment["status"] }}
+                        </span>
+                    </td>
+
+                    <td>
+                        <button
+                            type="button"
+                            class="view-details-btn"
+                            data-name="{{ appointment['name'] }}"
+                            data-email="{{ appointment['email'] }}"
+                            data-token="A-{{ '%03d'|format(appointment['token_number']) }}"
+                            data-date="{{ appointment['appointment_date'] }}"
+                            data-time="{{ appointment['appointment_time'] }}"
+                            data-status="{{ appointment['status'] }}">
+                            View Details
+                        </button>
+
+                        {% if appointment["status"] == "Serving" %}
+                        <form action="/admin/complete/{{ appointment['id'] }}"
+                              method="POST">
+                              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="complete-btn">
+                                Complete
+                            </button>
+                        </form>
+                        {% endif %}
+                    </td>
+                </tr>
+
+                {% else %}
+                <tr>
+                    <td colspan="7" class="empty-table">
+                        No appointments found.
+                    </td>
+                </tr>
+                {% endfor %}
+
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+<!-- APPOINTMENT DETAILS POPUP -->
+<div id="appointment-details-modal" class="details-modal">
+
+    <div class="details-modal-content">
+
+        <button type="button" id="close-details-modal"
+                class="close-modal-btn">
+            &times;
+        </button>
+
+        <h2>Appointment Details</h2>
+        <p>Complete customer appointment information</p>
+
+        <div class="details-list">
+
+            <div>
+                <span>Customer Name</span>
+                <strong id="detail-name"></strong>
+            </div>
+
+            <div>
+                <span>Email Address</span>
+                <strong id="detail-email"></strong>
+            </div>
+
+            <div>
+                <span>Token Number</span>
+                <strong id="detail-token"></strong>
+            </div>
+
+            <div>
+                <span>Appointment Date</span>
+                <strong id="detail-date"></strong>
+            </div>
+
+            <div>
+                <span>Appointment Time</span>
+                <strong id="detail-time"></strong>
+            </div>
+
+            <div>
+                <span>Status</span>
+                <strong id="detail-status"></strong>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+</body>
+</html>

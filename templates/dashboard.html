@@ -1,0 +1,52 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | QueueLess</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="logo">Queue<span>Less.</span></div>
+    <a href="/logout" class="login-btn">Logout</a>
+</nav>
+
+<section class="dashboard-section">
+
+    <div class="dashboard-welcome">
+        <span class="tag">CUSTOMER DASHBOARD</span>
+
+        <h1>Hello, {{ user_name }}! 👋</h1>
+
+        <p>Welcome to QueueLess. Manage your appointments here.</p>
+    </div>
+
+    <div class="dashboard-grid">
+
+        <div class="feature-card">
+            <div class="feature-icon">📅</div>
+            <h3>Book Appointment</h3>
+            <p>Book a new appointment and get your token.</p>
+            <a href="/book" class="primary-btn dashboard-btn">
+                Book Now
+            </a>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon">🎫</div>
+            <h3>My Queue</h3>
+            <p>Track your token and queue status.</p>
+            <a href="/my-appointments" class="secondary-btn dashboard-btn">
+                View Appointments
+            </a>
+        </div>
+
+    </div>
+
+</section>
+
+</body>
+</html>

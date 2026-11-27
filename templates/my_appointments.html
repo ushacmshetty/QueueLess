@@ -1,0 +1,243 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Appointments | QueueLess</title>
+    
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<nav class="navbar">
+    <div class="logo">Queue<span>Less.</span></div>
+    <a href="/dashboard" class="login-btn">Dashboard</a>
+    <div id="queue-notification" class="queue-notification" style="display: none;">
+    <h3>🔔 Your Token Has Been Called!</h3>
+    <p id="notification-message">
+        Please proceed to the counter.
+    </p>
+</div>
+</nav>
+
+<section class="dashboard-section">
+
+    <span class="tag">YOUR APPOINTMENTS</span>
+    <h1>My Appointments</h1>
+
+    <p class="auth-description">
+        View your booking details and queue status.
+    </p>
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+                <div class="message">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    {% if appointments %}
+
+        <div class="appointment-list">
+
+            {% for appointment in appointments %}
+
+                <div class="appointment-card"
+                     id="appointment-{{ appointment['id'] }}">
+
+                    <div class="appointment-heading">
+
+                        <div>
+                            <small>YOUR TOKEN NUMBER</small>
+
+                            <h2 id="token-{{ appointment['id'] }}">
+                                A-{{ "%03d"|format(appointment["token_number"]) }}
+                            </h2>
+                        </div>
+
+                        <span class="status-badge"
+                              id="status-{{ appointment['id'] }}">
+                            {{ appointment["status"] }}
+                        </span>
+
+                    </div>
+
+                    <div class="appointment-details">
+
+                        <p>
+                            <strong>Date:</strong>
+                            {{ appointment["appointment_date"] }}
+                        </p>
+
+                        <p>
+                            <strong>Time:</strong>
+                            {{ appointment["appointment_time"] }}
+                        </p>
+
+                    </div>
+
+                    <!-- Queue Position -->
+
+                    <p class="queue-position"
+                       id="position-{{ appointment['id'] }}">
+
+                        {% if appointment["status"] == "Waiting" %}
+                            {{ appointment["people_ahead"] }}
+                            people ahead of you
+
+                        {% elif appointment["status"] == "Serving" %}
+                            🎉 Your turn is being served!
+
+                        {% elif appointment["status"] == "Completed" %}
+                            ✅ Your appointment is completed.
+
+                        {% elif appointment["status"] == "Cancelled" %}
+                            ❌ This appointment was cancelled.
+                        {% endif %}
+
+                    </p>
+
+                    <!-- Cancel Waiting Appointment -->
+
+                    
+{% if appointment["status"] == "Waiting" %}
+
+    <form method="POST"
+          action="{{ url_for('cancel_appointment', appointment_id=appointment['id']) }}"
+          onsubmit="return confirm('Are you sure you want to cancel this appointment?');">
+
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <button type="submit" class="cancel-btn">
+            Cancel Appointment
+        </button>
+
+    </form>
+
+{% endif %}
+
+
+
+
+                    <!-- Reschedule Appointment -->
+
+<!-- Reschedule Appointment -->
+{% if appointment["status"] == "Waiting" %}
+
+    <form method="POST"
+          action="{{ url_for('reschedule_appointment', appointment_id=appointment['id']) }}"
+          class="reschedule-form"
+          onsubmit="return confirm('Are you sure you want to reschedule this appointment?');">
+
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <label for="reschedule-date-{{ appointment['id'] }}">
+            New Date
+        </label>
+
+        <input
+            type="date"
+            id="reschedule-date-{{ appointment['id'] }}"
+            name="appointment_date"
+            value="{{ appointment['appointment_date'] }}"
+            required
+        >
+
+        <label for="reschedule-time-{{ appointment['id'] }}">
+            New Time
+        </label>
+
+        <input
+            type="time"
+            id="reschedule-time-{{ appointment['id'] }}"
+            name="appointment_time"
+            value="{{ appointment['appointment_time'] }}"
+            required
+        >
+
+        <button type="submit" class="primary-btn">
+            Reschedule Appointment
+        </button>
+
+    </form>
+
+{% endif %}
+
+
+                    <!-- Hide Completed Appointment -->
+
+          
+{% if appointment['status'] in ['Completed', 'Cancelled'] %}
+
+    <form method="POST"
+          action="{{ url_for('hide_appointment', appointment_id=appointment['id']) }}">
+
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <button type="submit"
+                class="cancel-btn"
+                onclick="return confirm('Remove this appointment from your history?')">
+            Remove from History
+        </button>
+
+    </form>
+
+{% endif %}
+
+
+                    <!-- Estimated Waiting Time -->
+
+                    {% if appointment["status"] == "Waiting" %}
+
+                        <div class="estimated-wait"
+                             id="wait-time-{{ appointment['id'] }}">
+
+                            <span>⏱️ Estimated Waiting Time</span>
+
+                            <strong id="estimated-minutes-{{ appointment['id'] }}">
+                                ~{{ appointment["people_ahead"] * 5 }} minutes
+                            </strong>
+
+                            <small>
+                                Based on approximately 5 minutes per customer.
+                                Actual waiting time may vary.
+                            </small>
+
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="feature-card empty-state">
+
+            <h3>No appointments yet</h3>
+
+            <p>You haven't booked any appointments.</p>
+
+            <a href="/book"
+               class="primary-btn dashboard-btn">
+                Book Appointment
+            </a>
+
+        </div>
+
+    {% endif %}
+
+</section>
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+</body>
+</html>
