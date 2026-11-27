@@ -31,10 +31,14 @@ from database import (
 )
 
 app = Flask(__name__)
-from flask_wtf.csrf import CSRFProtect
 
+app.secret_key = os.environ.get(
+    "SECRET_KEY",
+    "local-development-key"
+)
+
+from flask_wtf.csrf import CSRFProtect
 csrf = CSRFProtect(app)
-app.secret_key = "queueless_secret_key_change_later"
 
 initialize_db()
 
@@ -1198,9 +1202,11 @@ def hide_appointment(appointment_id):
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
-
-
+    app.run(
+        host="0.0.0.0",
+        port=int(os.environ.get("PORT", 5000)),
+        debug=False
+    )
 
 
 
