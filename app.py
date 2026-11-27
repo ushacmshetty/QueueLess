@@ -5,6 +5,10 @@ from email.message import EmailMessage
 from dotenv import load_dotenv
 from datetime import date, datetime, timedelta
 
+import json
+import urllib.request
+import urllib.error
+
 load_dotenv()
 
 
@@ -52,56 +56,67 @@ def is_admin():
 
 
 
-def send_token_email(customer_name, customer_email, token_number):
 
-    sender_email = os.getenv("EMAIL_ADDRESS")
-    sender_password = os.getenv("EMAIL_PASSWORD")
+def send_resend_email(customer_email, subject, message):
 
-    if not sender_email or not sender_password:
-        print("Email credentials are missing.")
+    api_key = os.environ.get("RESEND_API_KEY")
+
+    if not api_key:
+        print("Resend API key is missing.")
         return False
 
-    message = EmailMessage()
-
-    message["Subject"] = "Your QueueLess Token Has Been Called!"
-    message["From"] = sender_email
-    message["To"] = customer_email
-
-    message.set_content(f"""
-Hello {customer_name},
-
-Your QueueLess token has been called!
-
-Your Token Number: {token_number}
-
-Your appointment is now being served.
-
-Please proceed to the service counter.
-
-Thank you for using QueueLess!
-
-Regards,
-QueueLess Team
-""")
+    email_data = {
+        "from": "QueueLess <onboarding@resend.dev>",
+        "to": ["usha.cmpro@gmail.com"],
+        "subject": subject,
+        "text": message
+    }
+    print("Testing email recipient:", email_data["to"])
 
     try:
-        with smtplib.SMTP_SSL("smtp.gmail.com", 465) as server:
+        data = json.dumps(email_data).encode("utf-8")
 
-            server.login(
-                sender_email,
-                sender_password.replace(" ", "")
-            )
+        request = urllib.request.Request(
+            "https://api.resend.com/emails",
+            data=data,
+            headers={
+    "Authorization": f"Bearer {api_key}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+    "User-Agent": "QueueLess-App/1.0"
+},
+            method="POST"
+        )
 
-            server.send_message(message)
+        with urllib.request.urlopen(request, timeout=20) as response:
+            print("Email sent successfully through Resend!")
+            return response.status in (200, 201, 202)
 
-        print("Token notification email sent successfully!")
-        return True
+    except urllib.error.HTTPError as error:
+        print("Resend error:", error.read().decode())
+        return False
 
     except Exception as error:
-
         print("Email sending failed:", error)
         return False
 
+
+def send_token_email(customer_name, customer_email, token_number):
+
+    subject = "Your QueueLess Token Has Been Called"
+
+    message = f"""
+Hello {customer_name},
+
+Your token {token_number} has been called.
+
+Please proceed to the counter.
+
+Thank you,
+QueueLess Team
+"""
+
+    return send_resend_email(customer_email, subject, message)
 
 
 def send_booking_confirmation_email(
@@ -112,56 +127,23 @@ def send_booking_confirmation_email(
     appointment_time
 ):
 
-    sender_email = os.getenv("EMAIL_ADDRESS")
-    sender_password = os.getenv("EMAIL_PASSWORD")
+    subject = "QueueLess Appointment Confirmation"
 
-    if not sender_email or not sender_password:
-        print("Email credentials are missing.")
-        return False
-
-    message = EmailMessage()
-
-    message["Subject"] = "QueueLess Appointment Confirmation"
-    message["From"] = sender_email
-    message["To"] = customer_email
-
-    message.set_content(f"""
+    message = f"""
 Hello {customer_name},
 
-Your appointment has been successfully booked!
+Your appointment has been booked successfully!
 
-Here are your booking details:
+Token: {token_number}
+Date: {appointment_date}
+Time: {appointment_time}
 
-Token Number: {token_number}
-Appointment Date: {appointment_date}
-Appointment Time: {appointment_time}
-Status: Waiting
-
-Please arrive on time for your appointment.
-
-Thank you for choosing QueueLess!
-
-Regards,
+Thank you,
 QueueLess Team
-""")
+"""
 
-    try:
-        with smtplib.SMTP_SSL("smtp.gmail.com", 465) as server:
+    return send_resend_email(customer_email, subject, message)
 
-            server.login(
-                sender_email,
-                sender_password.replace(" ", "")
-            )
-
-            server.send_message(message)
-
-        print("Booking confirmation email sent successfully!")
-        return True
-
-    except Exception as error:
-
-        print("Booking email failed:", error)
-        return False
 
 
 
@@ -261,7 +243,6 @@ def book_appointment():
         appointment_date = request.form["appointment_date"]
         appointment_time = request.form["appointment_time"]
 
-        # Validate appointment date and time
         try:
             selected_date = date.fromisoformat(appointment_date)
 
@@ -274,7 +255,6 @@ def book_appointment():
                 return redirect("/book")
 
             if selected_date == date.today():
-
                 current_time = datetime.now().strftime("%H:%M")
 
                 if appointment_time <= current_time:
@@ -289,7 +269,18 @@ def book_appointment():
         booked_appointment = None
 
         try:
-            connection.execute("BEGIN IMMEDIATE")
+
+            if connection.is_postgres:
+                connection.execute("BEGIN")
+
+                # Prevent simultaneous bookings from generating
+                # duplicate tokens for the same date.
+                connection.execute("""
+                    SELECT pg_advisory_xact_lock(hashtext(?))
+                """, (appointment_date,))
+
+            else:
+                connection.execute("BEGIN IMMEDIATE")
 
             # Check whether this time slot is already booked
             existing_booking = connection.execute("""
@@ -321,18 +312,19 @@ def book_appointment():
 
             token_number = result["next_token"]
 
-            # Save appointment
+            # Save appointment and retrieve its ID
             cursor = connection.execute("""
                 INSERT INTO appointments
                 (user_id, appointment_date, appointment_time)
                 VALUES (?, ?, ?)
+                RETURNING id
             """, (
                 session["user_id"],
                 appointment_date,
                 appointment_time
             ))
 
-            appointment_id = cursor.lastrowid
+            appointment_id = cursor.fetchone()["id"]
 
             # Save queue token
             connection.execute("""
@@ -401,6 +393,7 @@ def book_appointment():
 
 
 
+
 @app.route("/reschedule-appointment/<int:appointment_id>", methods=["POST"])
 def reschedule_appointment(appointment_id):
 
@@ -410,7 +403,6 @@ def reschedule_appointment(appointment_id):
     new_date = request.form.get("appointment_date")
     new_time = request.form.get("appointment_time")
 
-    # Validate date and time
     try:
         selected_date = date.fromisoformat(new_date)
 
@@ -422,6 +414,13 @@ def reschedule_appointment(appointment_id):
             flash("Please select an appointment time.")
             return redirect("/my-appointments")
 
+        if selected_date == date.today():
+            current_time = datetime.now().strftime("%H:%M")
+
+            if new_time <= current_time:
+                flash("Please select a future appointment time.")
+                return redirect("/my-appointments")
+
     except (ValueError, TypeError):
         flash("Invalid appointment date.")
         return redirect("/my-appointments")
@@ -430,11 +429,15 @@ def reschedule_appointment(appointment_id):
     updated_appointment = None
 
     try:
-        connection.execute("BEGIN IMMEDIATE")
-    
-        
 
-        # Check appointment ownership and status
+        if connection.is_postgres:
+            connection.execute("BEGIN")
+            connection.execute("""
+                SELECT pg_advisory_xact_lock(hashtext(?))
+            """, (new_date,))
+        else:
+            connection.execute("BEGIN IMMEDIATE")
+
         appointment = connection.execute("""
             SELECT
                 a.id,
@@ -463,60 +466,72 @@ def reschedule_appointment(appointment_id):
 
         else:
 
-            # Keep existing token if the date is unchanged
-            if new_date == appointment["appointment_date"]:
-
-                new_token = appointment["token_number"]
-
-            else:
-
-                result = connection.execute("""
-                    SELECT COALESCE(MAX(q.token_number), 0) + 1
-                    AS next_token
-                    FROM queue q
-                    JOIN appointments a
-                    ON q.appointment_id = a.id
-                    WHERE a.appointment_date = ?
-                """, (new_date,)).fetchone()
-
-                new_token = result["next_token"]
-
-            # Update appointment date and time
-            connection.execute("""
-                UPDATE appointments
-                SET appointment_date = ?,
-                    appointment_time = ?
-                WHERE id = ?
-                AND user_id = ?
+            # Check whether the new slot is already booked
+            existing_booking = connection.execute("""
+                SELECT a.id
+                FROM appointments a
+                JOIN queue q ON a.id = q.appointment_id
+                WHERE a.appointment_date = ?
+                AND a.appointment_time = ?
+                AND q.status != 'Cancelled'
+                AND a.id != ?
             """, (
                 new_date,
                 new_time,
-                appointment_id,
-                session["user_id"]
-            ))
-
-            # Update token number
-            connection.execute("""
-                UPDATE queue
-                SET token_number = ?
-                WHERE appointment_id = ?
-            """, (
-                new_token,
                 appointment_id
-            ))
+            )).fetchone()
 
-            updated_appointment = {
-                "name": appointment["name"],
-                "email": appointment["email"],
-                "token": f"A-{new_token:03d}",
-                "date": new_date,
-                "time": new_time
-            }
+            if existing_booking:
+                connection.rollback()
+                flash("This time slot is already booked. Choose another.")
+            else:
 
-            connection.commit()
+                # Keep the token if the date is unchanged
+                if new_date == appointment["appointment_date"]:
+                    new_token = appointment["token_number"]
+
+                else:
+                    result = connection.execute("""
+                        SELECT COALESCE(MAX(q.token_number), 0) + 1
+                        AS next_token
+                        FROM queue q
+                        JOIN appointments a
+                        ON q.appointment_id = a.id
+                        WHERE a.appointment_date = ?
+                    """, (new_date,)).fetchone()
+
+                    new_token = result["next_token"]
+
+                connection.execute("""
+                    UPDATE appointments
+                    SET appointment_date = ?,
+                        appointment_time = ?
+                    WHERE id = ?
+                    AND user_id = ?
+                """, (
+                    new_date,
+                    new_time,
+                    appointment_id,
+                    session["user_id"]
+                ))
+
+                connection.execute("""
+                    UPDATE queue
+                    SET token_number = ?
+                    WHERE appointment_id = ?
+                """, (new_token, appointment_id))
+
+                updated_appointment = {
+                    "name": appointment["name"],
+                    "email": appointment["email"],
+                    "token": f"A-{new_token:03d}",
+                    "date": new_date,
+                    "time": new_time
+                }
+
+                connection.commit()
 
     except Exception as error:
-
         connection.rollback()
         print("Rescheduling error:", error)
         flash("Unable to reschedule appointment.")
@@ -524,7 +539,6 @@ def reschedule_appointment(appointment_id):
     finally:
         connection.close()
 
-    # Send updated confirmation email
     if updated_appointment:
 
         email_sent = send_booking_confirmation_email(
@@ -549,6 +563,7 @@ def reschedule_appointment(appointment_id):
             )
 
     return redirect("/my-appointments")
+
 
 
 
@@ -669,6 +684,7 @@ def admin_dashboard():
 
 
 # CALL NEXT CUSTOMER
+
 @app.route("/admin/next", methods=["POST"])
 def call_next():
 
@@ -676,11 +692,19 @@ def call_next():
         return redirect("/login")
 
     connection = get_db_connection()
-
     called_customer = None
 
     try:
-        connection.execute("BEGIN IMMEDIATE")
+
+        today = date.today().isoformat()
+
+        if connection.is_postgres:
+            connection.execute("BEGIN")
+            connection.execute("""
+                SELECT pg_advisory_xact_lock(hashtext(?))
+            """, ("call-next-" + today,))
+        else:
+            connection.execute("BEGIN IMMEDIATE")
 
         current = connection.execute("""
             SELECT q.id
@@ -689,10 +713,9 @@ def call_next():
             WHERE a.appointment_date = ?
             AND q.status = 'Serving'
             LIMIT 1
-        """, (date.today().isoformat(),)).fetchone()
+        """, (today,)).fetchone()
 
         if current:
-
             flash("Complete the current appointment before calling next.")
 
         else:
@@ -711,7 +734,7 @@ def call_next():
                 ORDER BY a.appointment_time ASC,
                          q.token_number ASC
                 LIMIT 1
-            """, (date.today().isoformat(),)).fetchone()
+            """, (today,)).fetchone()
 
             if next_customer:
 
@@ -728,22 +751,18 @@ def call_next():
                 }
 
             else:
-
                 flash("No waiting appointments for today.")
 
         connection.commit()
 
     except Exception as error:
-
         connection.rollback()
         print("Queue update error:", error)
         flash("Unable to update the queue.")
 
     finally:
-
         connection.close()
 
-    # Send email after the database transaction succeeds
     if called_customer:
 
         email_sent = send_token_email(
@@ -753,18 +772,18 @@ def call_next():
         )
 
         if email_sent:
-
             flash(
-                f"{called_customer['token']} is now serving. Email notification sent!"
+                f"{called_customer['token']} is now serving. "
+                "Email notification sent!"
             )
-
         else:
-
             flash(
-                f"{called_customer['token']} is now serving, but email notification could not be sent."
+                f"{called_customer['token']} is now serving, "
+                "but email notification could not be sent."
             )
 
     return redirect("/admin")
+
 
 
 # COMPLETE APPOINTMENT
@@ -1056,6 +1075,7 @@ def admin_analytics():
 
 # SMART APPOINTMENT SUGGESTIONS API
 # SMART APPOINTMENT SUGGESTIONS API
+
 @app.route("/api/suggested-times")
 def suggested_times():
 
@@ -1067,26 +1087,51 @@ def suggested_times():
     if not selected_date:
         return jsonify({"suggested_times": []})
 
-    try:
-        from datetime import date
+    connection = None
 
+    try:
         appointment_date = date.fromisoformat(selected_date)
+
+        # Python weekday: Monday = 0, Sunday = 6
         weekday = appointment_date.weekday()
 
         connection = get_db_connection()
 
-        suggestions = connection.execute("""
+        if connection.is_postgres:
+
+            # PostgreSQL: EXTRACT(DOW) uses Sunday = 0
+            database_weekday = (weekday + 1) % 7
+
+            weekday_condition = """
+                EXTRACT(DOW FROM a.appointment_date::date) = ?
+            """
+
+        else:
+
+            # SQLite: strftime('%w') uses Sunday = 0
+            database_weekday = str((weekday + 1) % 7)
+
+            weekday_condition = """
+                strftime('%w', a.appointment_date) = ?
+            """
+
+        query = f"""
             SELECT
                 substr(a.appointment_time, 1, 2) AS hour,
                 COUNT(*) AS total
             FROM appointments a
             JOIN queue q ON a.id = q.appointment_id
             WHERE q.status != 'Cancelled'
-            AND strftime('%w', a.appointment_date) = ?
+            AND {weekday_condition}
             GROUP BY hour
             ORDER BY total ASC, hour ASC
             LIMIT 3
-        """, (str((weekday + 1) % 7),)).fetchall()
+        """
+
+        suggestions = connection.execute(
+            query,
+            (database_weekday,)
+        ).fetchall()
 
         times = [
             row["hour"] + ":00"
@@ -1099,10 +1144,8 @@ def suggested_times():
         return jsonify({"error": "Invalid date"}), 400
 
     finally:
-        if "connection" in locals():
+        if connection:
             connection.close()
-
-
 
 
 # LOGOUT
